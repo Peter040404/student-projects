@@ -1,0 +1,44 @@
+AWSTemplateFormatVersion: '2010-09-09'
+Transform: AWS::Serverless-2016-10-31
+Parameters:
+  SiteOrigin:
+    Type: String
+    AllowedPattern: 'https://[a-zA-Z0-9.-]+'
+Resources:
+  Messages:
+    Type: AWS::DynamoDB::Table
+    Properties:
+      BillingMode: PAY_PER_REQUEST
+      AttributeDefinitions:
+        - {AttributeName: id, AttributeType: S}
+      KeySchema:
+        - {AttributeName: id, KeyType: HASH}
+      TimeToLiveSpecification:
+        AttributeName: expiresAt
+        Enabled: true
+  Contact:
+    Type: AWS::Serverless::Function
+    Properties:
+      CodeUri: ./
+      Runtime: python3.12
+      Handler: handler.handler
+      Timeout: 10
+      Environment:
+        Variables:
+          TABLE_NAME: !Ref Messages
+          SITE_ORIGIN: !Ref SiteOrigin
+      Policies:
+        - Statement:
+            - Effect: Allow
+              Action: dynamodb:PutItem
+              Resource: !GetAtt Messages.Arn
+      Events:
+        Submit:
+          Type: Api
+          Properties: {Path: /contact, Method: post}
+        Preflight:
+          Type: Api
+          Properties: {Path: /contact, Method: options}
+Outputs:
+  ContactUrl:
+    Value: !Sub 'https://${ServerlessRestApi}.execute-api.${AWS::Region}.${AWS::URLSuffix}/Prod/contact'

@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Contact · Peter Leong</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#faf6ed;color:#25221c;font:16px/1.5 system-ui}
+main{max-width:34rem;margin:6vh auto;padding:2rem}h1{font:600 3rem Georgia;margin:1rem 0}
+label{display:block;font-weight:600;margin:1rem 0}input,textarea{display:block;width:100%;padding:.75rem;border:1px solid #967c68;border-radius:5px;font:inherit;background:#fffefa}
+button{background:#a92b18;color:white;border:0;padding:.85rem 1.4rem;font:inherit;border-radius:5px}output{display:block;margin-top:1.2rem}small{color:#8e2a18;letter-spacing:.12em}
+</style>
+<main>
+<small>PETER LEONG / CONTACT</small>
+<h1>Get in touch</h1>
+<form id="contact">
+<label>Name<input name="name" required maxlength="80"></label>
+<label>Email<input type="email" name="email" required maxlength="254"></label>
+<label>Message<textarea name="message" required maxlength="2000" rows="5"></textarea></label>
+<button type="submit">Send message</button>
+<output aria-live="polite">Preview mode. No messages are sent.</output>
+</form></main>
+<script>
+const endpoint = ''; // Configure the ContactUrl output for a live deployment.
+const form = document.querySelector('form'), statusLine = form.querySelector('output');
+if (endpoint) statusLine.textContent = 'Messages are stored with a 30-day expiry.';
+form.addEventListener('submit', async event => {
+  event.preventDefault();
+  if (!endpoint) {
+    statusLine.textContent = 'Preview complete. Nothing was sent.';
+    return;
+  }
+  const button = form.querySelector('button');
+  button.disabled = true;
+  statusLine.textContent = 'Sending…';
+  try {
+    const response = await fetch(endpoint, {
+      method: 'POST', headers: {'Content-Type':'application/json'},
+      body: JSON.stringify(Object.fromEntries(new FormData(form)))
+    });
+    if (!response.ok) throw new Error();
+    statusLine.textContent = 'Message received.';
+    form.reset();
+  } catch {
+    statusLine.textContent = 'Unable to send. Please try again.';
+  } finally {
+    button.disabled = false;
+  }
+});
+</script></html>
