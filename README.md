@@ -1,8 +1,6 @@
 # Student projects · Peter Leong
 [RunMate · original final year project](https://github.com/Peter040404/RunMate) · [Résumé and case studies](https://personal-resume-showcase-demo.leongwengsing0404.chatgpt.site/#projects)
 
-Four **AI-assisted portfolio reconstructions** based on my coursework descriptions. These implementations use fresh examples and tests. They are separate from my original graded submissions.
-
 | Project | What to look for | Local entry point |
 | --- | --- | --- |
 | [Predictive modelling](predictive-models) | Leakage-free scaling, stratified classification, regression baselines | `python compare.py` |
